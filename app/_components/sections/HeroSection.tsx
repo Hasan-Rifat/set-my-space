@@ -2,8 +2,10 @@
 
 // Hero section with background, search bar, and category cards
 
+import { useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
+import LocationDropdowns from "../location/LocationDropdowns";
 
 // Hero images
 import bg from "@/public/home/hero/bg.svg";
@@ -140,15 +142,45 @@ function FeatureItem({
   );
 }
 
-// Search inputs + button
+// Search inputs + location dropdowns + button
 function SearchBar() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [locationQuery, setLocationQuery] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState<{
+    country: { name: string } | null;
+    state: { name: string } | null;
+    city: { name: string } | null;
+  } | null>(null);
+
+  const handleSearch = () => {
+    const params = new URLSearchParams();
+
+    if (searchQuery) params.set("q", searchQuery);
+    if (locationQuery) params.set("location", locationQuery);
+    if (selectedLocation?.country)
+      params.set("country", selectedLocation.country.name);
+    if (selectedLocation?.state)
+      params.set("state", selectedLocation.state.name);
+    if (selectedLocation?.city) params.set("city", selectedLocation.city.name);
+
+    const queryString = params.toString();
+    window.location.href = `/search${queryString ? `?${queryString}` : ""}`;
+  };
+
   return (
     <div>
+      {/* Location Dropdowns - Country, State, City */}
+      <div className="mb-3">
+        <LocationDropdowns onLocationChange={setSelectedLocation} />
+      </div>
+
       <div className="flex flex-col gap-3 sm:flex-row mb-5">
         <div className="relative flex-1">
           <input
             type="text"
             placeholder="Search Service, Professional etc."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-5 pr-12 text-sm text-gray-500 shadow-sm outline-none placeholder:text-gray-400 focus:border-rose-400 focus:ring-1 focus:ring-rose-400"
           />
           <Image
@@ -163,6 +195,8 @@ function SearchBar() {
           <input
             type="text"
             placeholder="Enter Location"
+            value={locationQuery}
+            onChange={(e) => setLocationQuery(e.target.value)}
             className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-5 pr-12 text-sm text-gray-500 shadow-sm outline-none placeholder:text-gray-400 focus:border-rose-400 focus:ring-1 focus:ring-rose-400"
           />
           <Image
@@ -174,7 +208,10 @@ function SearchBar() {
           />
         </div>
       </div>
-      <button className="rounded-lg bg-rose-500 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-600 sm:whitespace-nowrap">
+      <button
+        onClick={handleSearch}
+        className="rounded-lg bg-rose-500 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-600 sm:whitespace-nowrap"
+      >
         Search Professionals
       </button>
     </div>
